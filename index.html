@@ -91,7 +91,7 @@ button{cursor:pointer}
 .sheet{width:min(560px,100%);max-height:92vh;overflow:auto;background:var(--bg);border-radius:var(--r-xl,28px) var(--r-xl,28px) 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
 @media(min-width:700px){.sheet{border-radius:var(--r-xl,28px)}}
 .sheet .hd{display:flex;align-items:center;gap:10px;margin:0 0 14px}.sheet .hd h3{margin:0;flex:1;font-size:20px;font-weight:800;letter-spacing:-.02em}
-.f{margin:0 0 12px}.f label,.f .lb{display:block;font-size:13px;font-weight:800;color:var(--ink2);margin:0 0 6px 4px}
+.f{margin:0 0 12px}.roV{min-height:48px;border-radius:var(--r-lg,20px);background:transparent;border:1.5px dashed color-mix(in srgb,var(--ink3) 45%,transparent);padding:11.5px 16px;font-size:16px;font-weight:800;color:var(--ink2)}.mlL{display:inline-flex;align-items:center;gap:6px;margin:0 0 12px 4px;font-size:13.5px;font-weight:800;color:var(--ink);text-decoration:underline;text-underline-offset:3px}.f label,.f .lb{display:block;font-size:13px;font-weight:800;color:var(--ink2);margin:0 0 6px 4px}
 .f input,.f select,.f textarea{width:100%;height:48px;border:0;border-radius:var(--r-lg,20px);background:var(--surf);padding:0 16px;font-size:16px;font-weight:700}
 .f textarea{height:auto;min-height:80px;padding:12px 16px}
 .row2{display:flex;gap:8px}.row2>*{flex:1;min-width:0}
@@ -185,7 +185,7 @@ button,.chip,.tab{-webkit-user-select:none;user-select:none;touch-action:manipul
 <script>
 'use strict';
 /* Lietotnes iestatījumi */
-const APP = {"svc": "logi", "mode": "interval", "name": "Logu mazgāšana", "acc": "sky", "unit": "logi", "qtyL": "Logu skaits", "qtyPh": "Piem. 120", "doneL": "Nomazgāts", "doneBtn": "Nomazgāts", "lower": "logu mazgāšana", "weather": ["rain", "frost"], "wxL": "lietus un sala", "maxInt": 400, "notice": false, "veidiObj": false, "actL": "Mazgāt šī objekta logus", "notePh": "Piem. kāpņu telpas logi 5. stāvā ar pacēlāju", "objHelp": "Grafikā nonāk objekti ar logu skaitu > 0. Ievadiet logus, kāpņu telpas un cik reizes gadā mazgāt pēc līguma — datumus sezonā grafiks izliks pats.", "whys": ["Lietus", "Sals", "Nav piekļuves", "Tehnika", "Nepaspēju"]};
+const APP = {"svc": "logi", "mode": "interval", "name": "Logu mazgāšana", "acc": "sky", "unit": "logi", "qtyL": "Logu skaits", "qtyPh": "Piem. 120", "doneL": "Nomazgāts", "doneBtn": "Nomazgāts", "lower": "logu mazgāšana", "weather": ["rain", "frost"], "wxL": "lietus un sala", "maxInt": 400, "notice": false, "veidiObj": false, "actL": "Mazgāt šī objekta logus", "notePh": "Piem. kāpņu telpas logi 5. stāvā ar pacēlāju", "objHelp": "Grafikā nonāk objekti ar logu skaitu > 0. Logu skaitu, reizes gadā un kā mazgā labo Mājas lietā (Objekts → Pakalpojumi); šeit — kāpņu telpas, stāvi, brigāde un piezīme. Datumus sezonā grafiks izliek pats.", "whys": ["Lietus", "Sals", "Nav piekļuves", "Tehnika", "Nepaspēju"]};
 const API = 'https://vaitkevix.cloud/sh/api/' + APP.svc, IMG = 'https://vaitkevix.cloud/sh/api/img?sz=w400&id=';
 const SNOW = APP.mode === 'snow', PINK = 'shd_pin';
 const $ = (id) => document.getElementById(id);
@@ -658,6 +658,8 @@ async function reportSheet(ym) {
 }
 
 /* ---------- Logu mazgāšanas specifika ---------- */
+const ML_LINK = '<a class="mlL" href="/sh/#ml" target="_top" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Labot Mājas lietā</a>';
+const roF = (lb, v) => `<div class="f"><span class="lb">${esc(lb)}</span><div class="roV">${v ? esc(String(v)) : '—'}</div></div>`;
 const L_VEIDI = ['Kāpņu telpu logi', 'Dzīvokļu logi', 'Vitrīnas', 'Fasādes stikli', 'Jumta logi'], L_KAS = ['Uzkopēja', 'Brigāde', 'Katošana', 'Alpīnisti'];
 const kasOf = (od, rd) => rd.kas || od.kas || (od.tehnika === 'Alpīnisti' ? 'Alpīnisti' : '');
 const needH = (k) => k === 'Katošana' || k === 'Alpīnisti';
@@ -691,8 +693,8 @@ const REPORT = (rows) => { const n = rows.reduce((a, r) => a + (+r.iz.nomazgati 
   rows.forEach(r => { const k = r.iz.kas || 'nav norādīts'; K[k] = K[k] || { o: 0, h: 0 }; K[k].o++; K[k].h += +(r.iz.stundas || r.iz.pacelajs_h) || 0; });
   return rows.length + ' objekti · ' + nf(n) + ' logi' + (kt ? ' · ' + kt + ' kāpņu telpas' : '') + Object.keys(K).map(k => ' · ' + k.toLowerCase() + ' ' + K[k].o + (K[k].h ? ' (' + K[k].h.toLocaleString('lv-LV') + ' h)' : '')).join('') + (b ? ' · bojājumi ' + b : ''); };
 /* Objekta iestatījumi: kāpņu telpas, stāvi, kas mazgā */
-const OBJX = { fields: (o) => { const d = J(o.dati); return `<div class="row2"><div class="f"><label for="eK">Kāpņu telpas</label><input id="eK" type="number" min="0" max="99" inputmode="numeric" value="${d.kapnutelpas || ''}"></div><div class="f"><label for="eSt">Stāvi</label><input id="eSt" type="number" min="0" max="40" inputmode="numeric" value="${d.stavi || ''}"></div></div><div class="f"><span class="lb">Kas parasti mazgā</span>${chipSel('eKa', L_KAS, d.kas || (d.tehnika === 'Alpīnisti' ? 'Alpīnisti' : ''))}</div>`; },
-  bind: (s) => chipBind(s, 'eKa'), read: (s) => ({ kapnutelpas: +val(s, 'eK') || 0, stavi: +val(s, 'eSt') || 0, kas: chipVal(s, 'eKa') || '' }) };
+const OBJX = { fields: (o) => { const d = J(o.dati); return `<div class="row2"><div class="f"><label for="eK">Kāpņu telpas</label><input id="eK" type="number" min="0" max="99" inputmode="numeric" value="${d.kapnutelpas || ''}"></div><div class="f"><label for="eSt">Stāvi</label><input id="eSt" type="number" min="0" max="40" inputmode="numeric" value="${d.stavi || ''}"></div></div>`; },
+  bind: () => {}, read: (s, o) => ({ kapnutelpas: +val(s, 'eK') || 0, stavi: +val(s, 'eSt') || 0, kas: J(o.dati).kas || '' }) };
 /* F-logi(1): paziņojums iedzīvotājiem A4 (augšā LV, apakšā RU) + QR uz objekta mājas lapu */
 let QRL = null;
 const qrLib = () => QRL || (QRL = new Promise((ok) => { if (window.qrcode) return ok(true); const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js'; sc.onload = () => ok(true); sc.onerror = () => { QRL = null; ok(false); }; document.head.appendChild(sc); }));
@@ -779,7 +781,7 @@ function drawObjs(v) {
     .sort((a, b) => (active(b) - active(a)) || (SNOW ? String(a.brigade || '').localeCompare(String(b.brigade || ''), 'lv') || (a.seq || 0) - (b.seq || 0) : 0) || a.adrese.localeCompare(b.adrese, 'lv'));
   const on = D.objects.filter(active);
   v.innerHTML = `<div class="card ${APP.acc}" style="margin:0 0 12px"><b style="font-size:15px;font-weight:800">${on.length} objekti${SNOW ? '' : ' · ' + qf(on.reduce((s, o) => s + (+o.qty || 0), 0))}</b>
-      <p style="margin:4px 0 0;font-size:13px;font-weight:700;color:var(--ink2)">${can('vaditajs') ? esc(APP.objHelp) : 'Uzspiediet objektu — redzēsiet bildes un vēsturi.'}</p></div>
+      <p style="margin:4px 0 0;font-size:13px;font-weight:700;color:var(--ink2)">${can('vaditajs') ? esc(APP.objHelp) : 'Uzspiediet objektu — redzēsiet bildes un vēsturi.'}</p>${can('vaditajs') && !SNOW ? '<div style="margin:8px 0 -12px">' + ML_LINK + '</div>' : ''}</div>
     <div class="search"><input id="oq" placeholder="Meklēt adresi${SNOW ? ' vai traktoristu' : ''}…" value="${esc(S.q)}" aria-label="Meklēt"><div class="seg">${['', ...(D.groups || []).map(x => x.name)].map(n => `<button type="button" data-g="${esc(n)}" class="${S.grp === n ? 'on' : ''}">${n ? esc(n.replace('Valsts nekustamie īpašumi', 'VNĪ')) : 'Visi'}</button>`).join('')}</div>
       ${g && can('vaditajs') ? `<button class="pill dk" id="gAll">Iestatīt visai grupai</button>` : ''}</div>
     <div class="list">${L.slice(0, 300).map(o => { const act = active(o);
@@ -833,8 +835,7 @@ function veidiField(sel) {
 function editObj(o) {
   const s = sheet(`<div class="hd"><h3>${esc(o.adrese)}</h3>${X}</div>
     ${SNOW ? `<div class="f"><label for="eSeq">Secība maršrutā (1 = pirmais)</label><input id="eSeq" type="number" min="0" max="9999" inputmode="numeric" value="${o.seq || ''}" placeholder="Piem. 3"></div>`
-      : `<div class="row2"><div class="f"><label for="eQ">${esc(APP.qtyL)}</label><input id="eQ" type="number" min="0" step="1" inputmode="numeric" value="${o.qty || ''}" placeholder="${esc(APP.qtyPh)}"></div>
-      <div class="f"><label for="eRz">Reizes gadā (pēc līguma)</label><input id="eRz" type="number" min="1" max="52" inputmode="numeric" value="${reizes(o) || ''}" placeholder="Piem. 2"></div></div>`}
+      : `<div class="row2">${roF(APP.qtyL, o.qty ? nf(o.qty) : '')}${roF('Reizes gadā (pēc līguma)', reizes(o) ? reizes(o) + '×' : '')}</div>${roF('Kā mazgā', J(o.dati).kas || (J(o.dati).tehnika === 'Alpīnisti' ? 'Alpīnisti' : ''))}${ML_LINK}`}
     ${crewField(o.brigade)}${veidiField(o.veidi)}${OBJX.fields(o)}
     <div class="f"><label for="eNote">Piezīme izpildītājam</label><input id="eNote" value="${esc(o.piezime || '')}" placeholder="${esc(APP.notePh)}"></div>
     <div class="checks f"><label><input type="checkbox" id="eAct" ${o.aktivs === 0 || (o.aktivs == null && SNOW) ? '' : 'checked'}> ${esc(APP.actL)}</label></div>
@@ -842,19 +843,19 @@ function editObj(o) {
   OBJX.bind(s);
   const ev = s.querySelector('#eV'); if (ev) ev.onclick = (e) => { const b = e.target.closest('[data-w]'); if (b) b.classList.toggle('on'); };
   s.querySelector('#eSave').onclick = async (e) => { busy(e.target, '…');
-    try { const r = await api('saveObj', { adrese: o.adrese, qty: SNOW ? 1 : +$('eQ').value || 0, intervals: SNOW ? 0 : (+$('eRz').value ? Math.max(1, Math.floor(365 / +$('eRz').value)) : intOf(o)), seq: SNOW ? +$('eSeq').value || 0 : 0,
-        brigade: $('eBr').value.trim(), piezime: $('eNote').value.trim(), aktivs: $('eAct').checked, veidi: ev ? [...ev.querySelectorAll('.on')].map(b => b.dataset.w) : (o.veidi || ''), dati: Object.assign(OBJX.read(s, o), { reizes: +$('eRz').value || 0 }) });
+    try { const r = await api('saveObj', { adrese: o.adrese, qty: SNOW ? 1 : o.qty || 0, intervals: SNOW ? 0 : intOf(o), seq: SNOW ? +$('eSeq').value || 0 : 0,
+        brigade: $('eBr').value.trim(), piezime: $('eNote').value.trim(), aktivs: $('eAct').checked, veidi: ev ? [...ev.querySelectorAll('.on')].map(b => b.dataset.w) : (o.veidi || ''), dati: Object.assign(OBJX.read(s, o), { reizes: reizes(o) }) });
       closeSheet(); toast('Saglabāts' + (r.added ? ' · ieplānots ' + r.added : '')); await load(); } catch (err) { toast(err.message, 'err'); unbusy(e.target); } };
 }
 function editGroup(g) {
   const objs = S.D.objects.filter(o => g.adreses.indexOf(o.adrese) !== -1);
-  const s = sheet(`<div class="hd"><h3>Grupa: ${esc(g.name)}</h3>${X}</div><p style="font-weight:700;color:var(--ink2);margin:0 0 12px">${objs.length} objekti. ${SNOW ? 'Traktorists attieksies uz visiem.' : 'Biežums attieksies uz visiem; ' + esc(APP.unit) + ' paliek katram savs (objekti bez tiem grafikā nenonāk).'}</p>
-    ${SNOW ? crewField('') : `<div class="f"><label for="gRz">Reizes gadā (pēc līguma)</label><input id="gRz" type="number" min="1" max="52" inputmode="numeric" placeholder="Piem. 2"></div>`}
+  const s = sheet(`<div class="hd"><h3>Grupa: ${esc(g.name)}</h3>${X}</div><p style="font-weight:700;color:var(--ink2);margin:0 0 12px">${objs.length} objekti. ${SNOW ? 'Traktorists attieksies uz visiem.' : 'Logu skaitu un reizes gadā labo Mājas lietā (Objekts → Pakalpojumi).'}</p>
+    ${SNOW ? crewField('') : ML_LINK}
     <div class="checks f"><label><input type="checkbox" id="gAct" checked> ${esc(APP.actL)} (visi grupas objekti)</label></div>
     <div class="acts" style="grid-template-columns:1fr"><button class="btn-dk" id="gSave">Saglabāt visiem</button></div>`);
   s.querySelector('#gSave').onclick = async (e) => { busy(e.target, '…');
-    try { const act = $('gAct').checked, rz = +$('gRz').value || 0, it = rz ? Math.max(1, Math.floor(365 / rz)) : S.D.cfg.interval, br = SNOW ? $('eBr').value.trim() : null;
-      const r = await api('saveObj', { objs: objs.map((o, i) => ({ adrese: o.adrese, qty: SNOW ? 1 : o.qty || 0, intervals: it, seq: SNOW ? (o.seq || i + 1) : 0, brigade: br != null && br ? br : o.brigade || '', piezime: o.piezime || '', veidi: o.veidi || '', dati: Object.assign(J(o.dati), rz ? { reizes: rz } : {}), aktivs: act })) });
+    try { const act = $('gAct').checked, br = SNOW ? $('eBr').value.trim() : null;
+      const r = await api('saveObj', { objs: objs.map((o, i) => ({ adrese: o.adrese, qty: SNOW ? 1 : o.qty || 0, intervals: SNOW ? 0 : intOf(o), seq: SNOW ? (o.seq || i + 1) : 0, brigade: br != null && br ? br : o.brigade || '', piezime: o.piezime || '', veidi: o.veidi || '', dati: J(o.dati), aktivs: act })) });
       closeSheet(); toast('Saglabāts ' + objs.length + (r.added ? ' · ieplānoti ' + r.added : '')); await load(); } catch (err) { toast(err.message, 'err'); unbusy(e.target); } };
 }
 
@@ -959,7 +960,7 @@ window.SHX = { app: 'logi', external: true, a2hs: true,
       {"sel": "#btnReplan", "tab": "today", "title": "Pārplānot", "text": "Grafiks sakārtojas pats katru rītu. Ar šo pogu — uzreiz."},
       {"sel": "#view .list .stop, #view .list", "tab": "today", "title": "Dienas adreses", "text": "Redzat, kas jau nomazgāts un kas vēl gaida. Uzspiediet adresi, lai redzētu bildes."},
       {"sel": "#tabs [data-t=\"month\"]", "title": "Grafiks", "text": "Viss mēnesis kalendārā. Vadītājam — arī mēneša atskaite."},
-      {"sel": "#tabs [data-t=\"objs\"]", "title": "Objekti", "text": "Katram objektam logu skaits un cik reizes gadā mazgāt. Datumus grafiks izliek pats."},
+      {"sel": "#tabs [data-t=\"objs\"]", "title": "Objekti", "text": "Logu skaitu un reizes gadā labo Mājas lietā. Šeit — kāpņu telpas, stāvi, brigāde un piezīme. Datumus grafiks izliek pats."},
       {"sel": "#btnHelp", "title": "Palīdzība", "text": "Šeit atkal atradīsiet pamācību un pievienošanu sākuma ekrānam. Veiksmīgu darbu!"}
     ],
     admin: [
@@ -967,7 +968,7 @@ window.SHX = { app: 'logi', external: true, a2hs: true,
       {"sel": "#btnReq", "tab": "today", "title": "Pieteikums", "text": "Vajag papildus nomazgāt logus? Izvēlieties adresi un ko mazgāt."},
       {"sel": "#view .list .stop, #view .list", "tab": "today", "title": "Dienas adreses", "text": "Redzat, kas jau nomazgāts un kas vēl gaida. Uzspiediet adresi, lai redzētu bildes."},
       {"sel": "#tabs [data-t=\"month\"]", "title": "Grafiks", "text": "Viss mēnesis kalendārā. Vadītājam — arī mēneša atskaite."},
-      {"sel": "#tabs [data-t=\"objs\"]", "title": "Objekti", "text": "Katram objektam logu skaits un cik reizes gadā mazgāt. Datumus grafiks izliek pats."},
+      {"sel": "#tabs [data-t=\"objs\"]", "title": "Objekti", "text": "Logu skaitu un reizes gadā labo Mājas lietā. Šeit — kāpņu telpas, stāvi, brigāde un piezīme. Datumus grafiks izliek pats."},
       {"sel": "#tabs [data-t=\"rules\"]", "title": "Noteikumi", "text": "Lietus un sala robežas, slodze dienā, sezona un darba dienas."},
       {"sel": "#btnHelp", "title": "Palīdzība", "text": "Šeit atkal atradīsiet pamācību un pievienošanu sākuma ekrānam. Veiksmīgu darbu!"}
     ],
