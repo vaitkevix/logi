@@ -154,7 +154,8 @@ button,.chip,.tab{-webkit-user-select:none;user-select:none;touch-action:manipul
 .gpw{display:block;margin:0 auto 10px;border:0;background:none;color:var(--ink3);font-weight:700;font-size:13px;min-height:44px;text-decoration:underline}
 @media (max-width:600px){.navb .pill,.nx .pill,.acts button,.pill.big{min-height:56px;font-size:16px}#why button{min-height:52px}}
 </style>
-<style>/* Figma 14.x — vienotais izskats (sh-ui.css) + lietotnes papildinājumi. Vecie elementi (lapas, karte, noteikumi) jaunajos toņos. */
+<style>.lg-kad{margin:0 0 10px}.lg-kadb{width:100%;margin:0 0 14px}.lg-kadh{margin:-6px 4px 12px;font-size:15px}
+/* Figma 14.x — vienotais izskats (sh-ui.css) + lietotnes papildinājumi. Vecie elementi (lapas, karte, noteikumi) jaunajos toņos. */
 :root{--bg:#f1f4f2;--surf:#fff;--surf2:#f5f7f6;--ink:#17201c;--ink2:#3c4541;--ink3:#59625e;--r-base:12px}
 :root[data-theme="dark"]{--bg:#0b120f;--surf:#151d1a;--surf2:#1b2521;--ink:#eef2ef;--ink2:#c9d1cd;--ink3:#9aa49f}
 body.u-app{min-height:100vh;min-height:100dvh}
@@ -1177,6 +1178,17 @@ function drawObjs(v) {
   const gx = $('gX'); if (gx) gx.onclick = () => { S.grp = ''; draw(); };
 }
 function objCard(o) { if (o) openScr({ k: 'obj', a: o.anorm }); }
+/* Kāpņu telpas un stāvi no Mājas lietas kadastra (Worker boot → kad): tukšos serveris aizpilda pats; ja atšķiras — «Kadastrā: …» + admins «Ņemt no kadastra». Reizes gadā / kas mazgā neaiztiek. */
+const kadOf = (o) => (S.D && S.D.kad || {})[o.anorm];
+function kadDiff(o) { const K = kadOf(o), d = J(o.dati), r = []; if (!K) return r;
+  if (K.kap && +d.kapnutelpas !== K.kap) r.push(L3(K.kap + (K.kap === 1 ? ' kāpņu telpa' : ' kāpņu telpas'), 'лестничных клеток: ' + K.kap, K.kap + (K.kap === 1 ? ' stairwell' : ' stairwells')));
+  if (K.st && +d.stavi !== K.st) r.push(L3(K.st + (K.st === 1 ? ' stāvs' : ' stāvi'), 'этажей: ' + K.st, K.st + (K.st === 1 ? ' floor' : ' floors')));
+  return r; }
+function kadNote(o) { const r = MGR() ? kadDiff(o) : []; if (!r.length) return '';
+  return `<div class="u-note lg-kad">${ic('info', 20)}<span style="flex:1">${L3('Kadastrā: ', 'В кадастре: ', 'In cadastre: ')}${esc(r.join(' · '))}</span></div>${can('admin') ? `<button type="button" class="u-btn line lg-kadb" data-kad="${esc(o.anorm)}">${L3('Ņemt no kadastra', 'Взять из кадастра', 'Use cadastre data')}</button>` : ''}`; }
+function kadBind(v) { v.querySelectorAll('[data-kad]').forEach(b => b.onclick = async () => { const o = S.objBy[b.dataset.kad]; if (!o) return; b.disabled = true;
+  try { const r = await api('kadTake', { anorm: o.anorm }); o.dati = JSON.stringify(r.dati || {}); toast(L3('Paņemts no kadastra', 'Взято из кадастра', 'Taken from cadastre'), 'ok'); draw(); }
+  catch (err) { b.disabled = false; toast(err.message, 'err'); } }); }
 /* 14.8 Objekts: kāpņu telpas, stāvi, reizes gadā, pēdējā reize, bildes; «Labot» + «Pieteikums» */
 async function scrObj(v, sc) {
   const D = S.D, o = S.objBy[sc.a]; if (!o) { S.scr = null; return draw(); }
@@ -1187,13 +1199,14 @@ async function scrObj(v, sc) {
     <div class="u-card">${kvr(L3('Kāpņu telpas', 'Лестничные клетки', 'Stairwells'), +d.kapnutelpas || '—')}${kvr(L3('Stāvi', 'Этажи', 'Floors'), +d.stavi || '—')}${kvr(L3('Reizes gadā', 'Раз в год', 'Times a year'), reizes(o) || (act ? freqL(o) : '—'))}<div class="u-kv"><span>${L3('Pēdējā reize', 'Последний раз', 'Last time')}</span><b id="oLast">${esc(last ? lvS(last) : '—')}</b></div>
       ${next ? kvr(L3('Nākamā reize', 'Следующий раз', 'Next time'), WDA()[dow(next) - 1] + ', ' + lvS(next)) : ''}${!act ? kvr(L3('Grafikā', 'В графике', 'Scheduled'), L3('nav', 'нет', 'no')) : ''}${o.brigade ? kvr(L3('Brigāde', 'Бригада', 'Crew'), o.brigade) : ''}${o.vaditajs && k ? kvr(L3('Vadītājs', 'Руководитель', 'Manager'), o.vaditajs) : ''}
       ${o.veidi ? kvr(L3('Darbi', 'Работы', 'Jobs'), o.veidi.split(',').join(' · ')) : ''}${o.piekluve ? kvr(L3('Piekļuve', 'Доступ', 'Access'), o.piekluve) : ''}${o.piezime ? kvr(L3('Piezīme', 'Заметка', 'Note'), o.piezime) : ''}</div>
+    ${kadNote(o)}
     <p class="u-cap" style="padding:0">${L3('Bildes', 'Фото', 'Photos')}</p><div id="oPh" class="pgrid ro"><span class="u-sub">${L3('Ielādē…', 'Загрузка…', 'Loading…')}</span></div>
     <a class="lnk" href="${gmaps}" target="_blank" rel="noopener">${ic('map', 18)}Google Maps</a>
     <details class="more"><summary>${L3('Vēsture', 'История', 'History')}</summary><div class="morein" id="oHist"></div></details>
     ${MGR() ? foot(`<div class="u-btns"><button type="button" class="u-btn line" id="oEdit">${ic('edit')}${L3('Labot', 'Изменить', 'Edit')}</button><button type="button" class="u-btn" id="oReq">${ic('plus')}${L3('Pieteikums', 'Заявка', 'Request')}</button></div>`) : ''}`;
   const ed = $('oEdit'); if (ed) ed.onclick = () => openScr({ k: 'edit', a: o.anorm });
   const rq = $('oReq'); if (rq) rq.onclick = () => { S.rq = { adrese: o.adrese, d: '', ph: [] }; openScr({ k: 'req', from: 'obj', a: o.anorm }); };
-  ruDom(v);
+  kadBind(v); ruDom(v);
   try {
     const h = (await api('obj', { anorm: o.anorm })).hist; if (!S.scr || S.scr.a !== sc.a || S.scr.k !== 'obj') return;
     const ph = h.filter(x => x.foto).flatMap(x => x.foto.split(',').filter(Boolean).map(id => ({ id, d: x.datums })));
@@ -1209,7 +1222,7 @@ function scrEdit(v, sc) {
   const o = S.objBy[sc.a]; if (!o) { S.scr = null; return draw(); }
   const d = J(o.dati), num = (id, l, val, max) => `<label class="u-field"><span>${l}</span><input class="u-input" id="${id}" type="number" min="0" max="${max}" inputmode="numeric" value="${esc(val || '')}"></label>`;
   v.innerHTML = `${scrHead(L3('Objekts', 'Объект', 'Property'), o.adrese)}
-    ${num('eK', L3('Kāpņu telpas', 'Лестничные клетки', 'Stairwells'), d.kapnutelpas, 99)}${num('eSt', L3('Stāvi', 'Этажи', 'Floors'), d.stavi, 40)}${num('eR', L3('Reizes gadā (pēc līguma)', 'Раз в год (по договору)', 'Times a year (contract)'), d.reizes, 52)}
+    ${num('eK', L3('Kāpņu telpas', 'Лестничные клетки', 'Stairwells'), d.kapnutelpas, 99)}${num('eSt', L3('Stāvi', 'Этажи', 'Floors'), d.stavi, 40)}${(() => { const K = kadOf(o); return K && kadDiff(o).length ? `<p class="u-sub lg-kadh">${L3('Kadastrā: ', 'В кадастре: ', 'In cadastre: ')}${[K.kap ? L3(K.kap + ' kāpņu t.', K.kap + ' лестн.', K.kap + ' stairw.') : '', K.st ? L3(K.st + ' st.', K.st + ' эт.', K.st + ' fl.') : ''].filter(Boolean).join(' · ')}</p>` : ''; })()}${num('eR', L3('Reizes gadā (pēc līguma)', 'Раз в год (по договору)', 'Times a year (contract)'), d.reizes, 52)}
     <div class="u-field"><span>${L3('Kas parasti mazgā', 'Кто обычно моет', 'Who usually cleans')}</span>${kasChips('eKa', kasObj(o))}</div>
     <details class="more"><summary>${L3('Vairāk', 'Ещё', 'More')}</summary><div class="morein">
       ${crewField(o.brigade)}${veidiField(o.veidi)}
