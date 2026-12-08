@@ -265,7 +265,8 @@ body.u-app.scrw{--u-bg:var(--u-surf)}a.u-back{text-decoration:none}
   <p class="u-copy">© VAITKEVIX</p>
 </main>
 
-<script src="https://vaitkevix.cloud/sh/ui/sh-i18n.js?v=1"></script>
+<script>try{localStorage.setItem('sh_lang','lv')}catch(e){}/* tikai latviešu (2026-12-08) */</script>
+<script src="https://vaitkevix.cloud/sh/ui/sh-i18n.js?v=2"></script>
 <script>
 'use strict';
 /* Lietotnes iestatījumi */
@@ -635,7 +636,6 @@ $('btnMenu').onclick = () => {
       g.length ? it('mGrp', 'group', L3('Grupas', 'Группы', 'Groups'), S.grp ? S.grp : '') : '',
       MGR() ? it('mLog', 'list', L3('Pārcelts automātiski', 'Перенесено автоматически', 'Moved automatically'), L3('Grafiks pats pārbīda adreses', 'График сам переносит адреса', 'The schedule moves addresses itself')) : '',
       can('admin') ? it('mRules', 'set', L3('Noteikumi', 'Правила', 'Rules'), L3('Lietus, sals, slodze, sezona, kontrolsaraksts', 'Дождь, мороз, нагрузка, сезон, чек-лист', 'Rain, frost, load, season, checklist')) : ''].join('') : ''}
-      <div class="u-row mlang">${ic('lang')}<span class="u-t"><b>${L3('Valoda', 'Язык', 'Language')}</b></span><span class="lsw">${['lv', 'ru', 'en'].map(l => `<button type="button" data-l="${l}" aria-pressed="${LG() === l}">${l.toUpperCase()}</button>`).join('')}</span></div>
       ${it('mTheme', 'moon', L3('Tumšais režīms', 'Тёмная тема', 'Dark mode'), document.documentElement.dataset.theme === 'dark' ? L3('ieslēgts', 'включена', 'on') : L3('izslēgts', 'выключена', 'off'))}
       ${it('mRef', 'refresh', L3('Atjaunot', 'Обновить', 'Refresh'))}${window.SHXR ? it('mHelp', 'help', L3('Palīdzība un pamācība', 'Помощь и инструкция', 'Help and guide')) : ''}
       ${D && S.pin ? it('mOut', 'out', L3('Iziet', 'Выйти', 'Sign out')) : ''}</div>`);
@@ -1367,7 +1367,7 @@ window.SHX = { app: 'logi', external: true, a2hs: true,
       {"sel": "#dSeg", "tab": "today", "title": ["Diena", "День", "Day"], "text": ["Izvēlieties dienu — vakar, šodien, rīt vai citu.", "Выберите день — вчера, сегодня, завтра или другой.", "Choose a day — yesterday, today, tomorrow or another."]},
       {"sel": "#dL", "tab": "today", "title": ["Adreses", "Адреса", "Addresses"], "text": ["Uzspiediet adresi, lai redzētu bildes un vēsturi.", "Нажмите на адрес, чтобы увидеть фото и историю.", "Tap an address to see photos and the history."]},
       {"sel": "#tabs [data-t=\"month\"]", "title": ["Grafiks", "График", "Schedule"], "text": ["Viss mēnesis kalendārā.", "Весь месяц в календаре.", "The whole month in a calendar."]},
-      {"sel": "#btnMenu", "title": ["Izvēlne", "Меню", "Menu"], "text": ["Valoda, tumšais režīms un šī pamācība.", "Язык, тёмная тема и эта инструкция.", "Language, dark mode and this guide."]}
+      {"sel": "#btnMenu", "title": ["Izvēlne", "Меню", "Menu"], "text": ["Tumšais režīms un šī pamācība.", "Язык, тёмная тема и эта инструкция.", "Language, dark mode and this guide."]}
     ]
   }
 };
